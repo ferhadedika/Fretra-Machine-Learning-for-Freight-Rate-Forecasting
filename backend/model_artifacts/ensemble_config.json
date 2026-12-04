@@ -1,0 +1,9 @@
+{
+  "weights": {
+    "xgboost": 0.7,
+    "rf": 0.1,
+    "sarimax": 0.1,
+    "lstm": 0.1
+  },
+  "rf_variant": "RF"
+}

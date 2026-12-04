@@ -1,0 +1,168 @@
+.comp-empty {
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 48px 0;
+  text-align: center;
+  border: 1px dashed var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.comp-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.comp-summary-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition:
+    border-color var(--dur-base) var(--ease-in-out),
+    box-shadow var(--dur-base) var(--ease-in-out),
+    transform var(--dur-base) var(--ease-in-out);
+}
+
+.comp-summary-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  pointer-events: none;
+}
+
+.comp-summary-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.comp-summary-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.comp-summary-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.comp-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.5px;
+}
+
+.tag-bullish { background: rgba(13,158,106,.12); color: #0d9e6a; border: 1px solid rgba(13,158,106,.35); }
+.tag-bearish { background: rgba(201,58,58,.12);  color: #e2615f; border: 1px solid rgba(201,58,58,.35); }
+.tag-neutral { background: rgba(139,160,190,.12); color: #8ba0be; border: 1px solid rgba(139,160,190,.35); }
+
+.comp-main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr;
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+/* CV performance table */
+.cv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.cv-table thead th {
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cv-table thead th:first-child { text-align: left; }
+
+.cv-table tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur-fast) var(--ease-in-out);
+}
+
+.cv-table tbody td:first-child { text-align: left; }
+
+.cv-table tbody tr { transition: background var(--dur-fast) var(--ease-in-out); }
+.cv-table tbody tr:hover { background: var(--bg-card-raised); }
+.cv-table tbody tr.is-active-row {
+  background: rgba(79,110,247,.07);
+  box-shadow: inset 2px 0 0 var(--accent-blue);
+}
+
+/* Forecast comparison table */
+.fc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.fc-table thead th {
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card-raised);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.fc-table tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-table tbody tr { transition: background var(--dur-fast) var(--ease-in-out); }
+.fc-table tbody tr:hover { background: var(--bg-card-raised); }
+.fc-table__week { text-align: left !important; color: var(--text-muted) !important; font-weight: 600; }
+
+.cell-pos { color: #0d9e6a; font-weight: 600; }
+.cell-neg { color: #e2615f; font-weight: 600; }
+.trend-up   { color: #0d9e6a; }
+.trend-down { color: #e2615f; }
+.trend-flat { color: var(--text-dim); }
+
+@media (max-width: 900px) {
+  .comp-summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .comp-main-grid     { grid-template-columns: 1fr; }
+}

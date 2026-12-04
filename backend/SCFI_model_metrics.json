@@ -1,0 +1,2845 @@
+{
+  "version": "v8",
+  "fixes_applied": [
+    "Fix1: first-difference target (DELTA_SCFI); CV uses 1-step anchor (no compounding); forecast uses cumsum",
+    "Fix2: expanding walk-forward CV (TimeSeriesSplit, 5 folds)",
+    "Fix3: regime features \u2014 52w Z-score, distance from 52w high/low, regime label",
+    "Fix4 (v8): SARIMAX \u2014 enforce stationarity/invertibility, lbfgs optimiser, one-step-ahead CV evaluation via append(refit=False) so it is scored on the same task as the ML models; SHAP predict fn handles ndarray returns"
+  ],
+  "improvements_applied": [
+    "Imp1: extended momentum (8w/13w rolling, EMA4/12, crossover), exog rate-of-change, interaction terms, Brent Z13",
+    "Imp2: XGBoost \u2014 100-trial Optuna tuned on ALL 5 folds (not just fold 0); adds colsample_bylevel",
+    "Imp3: RF selected via 30-iter randomised search across RF and ExtraTrees on all 5 folds",
+    "Imp4 (v8): Ensemble \u2014 4-model simplex-weighted blend (XGB + RF/ET + SARIMAX + LSTM), Nelder-Mead MAE minimisation: XGBoost=0.700, RF=0.100, SARIMAX=0.100, LSTM=0.100"
+  ],
+  "cv_config": {
+    "n_splits": 5
+  },
+  "last_training_date": "2026-07-10",
+  "data_rows": 474,
+  "runtime_seconds": 619.1,
+  "ensemble_weights": {
+    "xgboost": 0.7,
+    "rf": 0.1,
+    "sarimax": 0.1,
+    "lstm": 0.1
+  },
+  "models": [
+    {
+      "id": "xgboost",
+      "label": "XGBoost",
+      "Model": "XGBoost",
+      "MAE": 46.6,
+      "RMSE": 70.52,
+      "MAPE(%)": 2.52,
+      "R\u00b2": 0.9969,
+      "best_params": {
+        "n_estimators": 1325,
+        "max_depth": 4,
+        "learning_rate": 0.08722379592984686,
+        "subsample": 0.8524082007562312,
+        "colsample_bytree": 0.8998283284974519,
+        "colsample_bylevel": 0.9679972840049943,
+        "min_child_weight": 2,
+        "reg_alpha": 1.300223047128133,
+        "reg_lambda": 0.23412609734896403,
+        "gamma": 2.907188975816916
+      }
+    },
+    {
+      "id": "random_forest",
+      "label": "RF",
+      "Model": "RF",
+      "MAE": 50.89,
+      "RMSE": 79.22,
+      "MAPE(%)": 2.74,
+      "R\u00b2": 0.996,
+      "best_params": {
+        "n_estimators": 600,
+        "min_samples_leaf": 2,
+        "max_samples": 0.9,
+        "max_features": 0.7,
+        "max_depth": 30
+      }
+    },
+    {
+      "id": "sarimax",
+      "label": "SARIMAX",
+      "Model": "SARIMAX",
+      "MAE": 57.02,
+      "RMSE": 82.36,
+      "MAPE(%)": 3.28,
+      "R\u00b2": 0.9957
+    },
+    {
+      "id": "lstm",
+      "label": "LSTM",
+      "Model": "LSTM",
+      "MAE": 74.98,
+      "RMSE": 108.38,
+      "MAPE(%)": 3.89,
+      "R\u00b2": 0.9926
+    },
+    {
+      "id": "ensemble",
+      "label": "Ensemble",
+      "Model": "Ensemble (4-model)",
+      "MAE": 49.15,
+      "RMSE": 73.65,
+      "MAPE(%)": 2.64,
+      "R\u00b2": 0.9966
+    }
+  ],
+  "forecast_horizons": [
+    4,
+    8,
+    12
+  ],
+  "forecasts": {
+    "xgboost": [
+      {
+        "week": 1,
+        "forecast": 3327.8,
+        "delta": 0.93
+      },
+      {
+        "week": 2,
+        "forecast": 3260.43,
+        "delta": -67.37
+      },
+      {
+        "week": 3,
+        "forecast": 3194.6,
+        "delta": -65.83
+      },
+      {
+        "week": 4,
+        "forecast": 3174.47,
+        "delta": -20.14
+      },
+      {
+        "week": 5,
+        "forecast": 3182.43,
+        "delta": 7.97
+      },
+      {
+        "week": 6,
+        "forecast": 3208.55,
+        "delta": 26.12
+      },
+      {
+        "week": 7,
+        "forecast": 3226.02,
+        "delta": 17.47
+      },
+      {
+        "week": 8,
+        "forecast": 3226.69,
+        "delta": 0.68
+      }
+    ],
+    "random_forest": [
+      {
+        "week": 1,
+        "forecast": 3357.08,
+        "delta": 30.2
+      },
+      {
+        "week": 2,
+        "forecast": 3335.28,
+        "delta": -21.8
+      },
+      {
+        "week": 3,
+        "forecast": 3308.63,
+        "delta": -26.65
+      },
+      {
+        "week": 4,
+        "forecast": 3292.09,
+        "delta": -16.54
+      },
+      {
+        "week": 5,
+        "forecast": 3286.32,
+        "delta": -5.77
+      },
+      {
+        "week": 6,
+        "forecast": 3288.19,
+        "delta": 1.87
+      },
+      {
+        "week": 7,
+        "forecast": 3294.34,
+        "delta": 6.14
+      },
+      {
+        "week": 8,
+        "forecast": 3298.53,
+        "delta": 4.19
+      }
+    ],
+    "sarimax": [
+      {
+        "week": 1,
+        "forecast": 3341.29
+      },
+      {
+        "week": 2,
+        "forecast": 3362.49
+      },
+      {
+        "week": 3,
+        "forecast": 3395.94
+      },
+      {
+        "week": 4,
+        "forecast": 3412.23
+      },
+      {
+        "week": 5,
+        "forecast": 3420.45
+      },
+      {
+        "week": 6,
+        "forecast": 3407.41
+      },
+      {
+        "week": 7,
+        "forecast": 3417.78
+      },
+      {
+        "week": 8,
+        "forecast": 3425.34
+      }
+    ],
+    "lstm": [
+      {
+        "week": 1,
+        "forecast": 3296.14,
+        "delta": -30.73
+      },
+      {
+        "week": 2,
+        "forecast": 3263.01,
+        "delta": -33.13
+      },
+      {
+        "week": 3,
+        "forecast": 3228.77,
+        "delta": -34.25
+      },
+      {
+        "week": 4,
+        "forecast": 3194.63,
+        "delta": -34.14
+      },
+      {
+        "week": 5,
+        "forecast": 3160.6,
+        "delta": -34.03
+      },
+      {
+        "week": 6,
+        "forecast": 3127.94,
+        "delta": -32.66
+      },
+      {
+        "week": 7,
+        "forecast": 3095.75,
+        "delta": -32.2
+      },
+      {
+        "week": 8,
+        "forecast": 3064.94,
+        "delta": -30.81
+      }
+    ],
+    "ensemble": [
+      {
+        "week": 1,
+        "forecast": 3328.91
+      },
+      {
+        "week": 2,
+        "forecast": 3278.38
+      },
+      {
+        "week": 3,
+        "forecast": 3229.55
+      },
+      {
+        "week": 4,
+        "forecast": 3212.02
+      },
+      {
+        "week": 5,
+        "forecast": 3214.44
+      },
+      {
+        "week": 6,
+        "forecast": 3228.34
+      },
+      {
+        "week": 7,
+        "forecast": 3239.0
+      },
+      {
+        "week": 8,
+        "forecast": 3237.56
+      }
+    ]
+  },
+  "forecasts_by_horizon": {
+    "4": {
+      "xgboost": [
+        {
+          "week": 1,
+          "forecast": 3327.8,
+          "delta": 0.93
+        },
+        {
+          "week": 2,
+          "forecast": 3260.43,
+          "delta": -67.37
+        },
+        {
+          "week": 3,
+          "forecast": 3194.6,
+          "delta": -65.83
+        },
+        {
+          "week": 4,
+          "forecast": 3174.47,
+          "delta": -20.14
+        }
+      ],
+      "random_forest": [
+        {
+          "week": 1,
+          "forecast": 3357.08,
+          "delta": 30.2
+        },
+        {
+          "week": 2,
+          "forecast": 3335.28,
+          "delta": -21.8
+        },
+        {
+          "week": 3,
+          "forecast": 3308.63,
+          "delta": -26.65
+        },
+        {
+          "week": 4,
+          "forecast": 3292.09,
+          "delta": -16.54
+        }
+      ],
+      "sarimax": [
+        {
+          "week": 1,
+          "forecast": 3341.29
+        },
+        {
+          "week": 2,
+          "forecast": 3362.49
+        },
+        {
+          "week": 3,
+          "forecast": 3395.94
+        },
+        {
+          "week": 4,
+          "forecast": 3412.23
+        }
+      ],
+      "lstm": [
+        {
+          "week": 1,
+          "forecast": 3296.14,
+          "delta": -30.73
+        },
+        {
+          "week": 2,
+          "forecast": 3263.01,
+          "delta": -33.13
+        },
+        {
+          "week": 3,
+          "forecast": 3228.77,
+          "delta": -34.25
+        },
+        {
+          "week": 4,
+          "forecast": 3194.63,
+          "delta": -34.14
+        }
+      ],
+      "ensemble": [
+        {
+          "week": 1,
+          "forecast": 3328.91
+        },
+        {
+          "week": 2,
+          "forecast": 3278.38
+        },
+        {
+          "week": 3,
+          "forecast": 3229.55
+        },
+        {
+          "week": 4,
+          "forecast": 3212.02
+        }
+      ]
+    },
+    "8": {
+      "xgboost": [
+        {
+          "week": 1,
+          "forecast": 3327.8,
+          "delta": 0.93
+        },
+        {
+          "week": 2,
+          "forecast": 3260.43,
+          "delta": -67.37
+        },
+        {
+          "week": 3,
+          "forecast": 3194.6,
+          "delta": -65.83
+        },
+        {
+          "week": 4,
+          "forecast": 3174.47,
+          "delta": -20.14
+        },
+        {
+          "week": 5,
+          "forecast": 3182.43,
+          "delta": 7.97
+        },
+        {
+          "week": 6,
+          "forecast": 3208.55,
+          "delta": 26.12
+        },
+        {
+          "week": 7,
+          "forecast": 3226.02,
+          "delta": 17.47
+        },
+        {
+          "week": 8,
+          "forecast": 3226.69,
+          "delta": 0.68
+        }
+      ],
+      "random_forest": [
+        {
+          "week": 1,
+          "forecast": 3357.08,
+          "delta": 30.2
+        },
+        {
+          "week": 2,
+          "forecast": 3335.28,
+          "delta": -21.8
+        },
+        {
+          "week": 3,
+          "forecast": 3308.63,
+          "delta": -26.65
+        },
+        {
+          "week": 4,
+          "forecast": 3292.09,
+          "delta": -16.54
+        },
+        {
+          "week": 5,
+          "forecast": 3286.32,
+          "delta": -5.77
+        },
+        {
+          "week": 6,
+          "forecast": 3288.19,
+          "delta": 1.87
+        },
+        {
+          "week": 7,
+          "forecast": 3294.34,
+          "delta": 6.14
+        },
+        {
+          "week": 8,
+          "forecast": 3298.53,
+          "delta": 4.19
+        }
+      ],
+      "sarimax": [
+        {
+          "week": 1,
+          "forecast": 3341.29
+        },
+        {
+          "week": 2,
+          "forecast": 3362.49
+        },
+        {
+          "week": 3,
+          "forecast": 3395.94
+        },
+        {
+          "week": 4,
+          "forecast": 3412.23
+        },
+        {
+          "week": 5,
+          "forecast": 3420.45
+        },
+        {
+          "week": 6,
+          "forecast": 3407.41
+        },
+        {
+          "week": 7,
+          "forecast": 3417.78
+        },
+        {
+          "week": 8,
+          "forecast": 3425.34
+        }
+      ],
+      "lstm": [
+        {
+          "week": 1,
+          "forecast": 3296.14,
+          "delta": -30.73
+        },
+        {
+          "week": 2,
+          "forecast": 3263.01,
+          "delta": -33.13
+        },
+        {
+          "week": 3,
+          "forecast": 3228.77,
+          "delta": -34.25
+        },
+        {
+          "week": 4,
+          "forecast": 3194.63,
+          "delta": -34.14
+        },
+        {
+          "week": 5,
+          "forecast": 3160.6,
+          "delta": -34.03
+        },
+        {
+          "week": 6,
+          "forecast": 3127.94,
+          "delta": -32.66
+        },
+        {
+          "week": 7,
+          "forecast": 3095.75,
+          "delta": -32.2
+        },
+        {
+          "week": 8,
+          "forecast": 3064.94,
+          "delta": -30.81
+        }
+      ],
+      "ensemble": [
+        {
+          "week": 1,
+          "forecast": 3328.91
+        },
+        {
+          "week": 2,
+          "forecast": 3278.38
+        },
+        {
+          "week": 3,
+          "forecast": 3229.55
+        },
+        {
+          "week": 4,
+          "forecast": 3212.02
+        },
+        {
+          "week": 5,
+          "forecast": 3214.44
+        },
+        {
+          "week": 6,
+          "forecast": 3228.34
+        },
+        {
+          "week": 7,
+          "forecast": 3239.0
+        },
+        {
+          "week": 8,
+          "forecast": 3237.56
+        }
+      ]
+    },
+    "12": {
+      "xgboost": [
+        {
+          "week": 1,
+          "forecast": 3327.8,
+          "delta": 0.93
+        },
+        {
+          "week": 2,
+          "forecast": 3260.43,
+          "delta": -67.37
+        },
+        {
+          "week": 3,
+          "forecast": 3194.6,
+          "delta": -65.83
+        },
+        {
+          "week": 4,
+          "forecast": 3174.47,
+          "delta": -20.14
+        },
+        {
+          "week": 5,
+          "forecast": 3182.43,
+          "delta": 7.97
+        },
+        {
+          "week": 6,
+          "forecast": 3208.55,
+          "delta": 26.12
+        },
+        {
+          "week": 7,
+          "forecast": 3226.02,
+          "delta": 17.47
+        },
+        {
+          "week": 8,
+          "forecast": 3226.69,
+          "delta": 0.68
+        },
+        {
+          "week": 9,
+          "forecast": 3218.45,
+          "delta": -8.24
+        },
+        {
+          "week": 10,
+          "forecast": 3204.2,
+          "delta": -14.25
+        },
+        {
+          "week": 11,
+          "forecast": 3205.76,
+          "delta": 1.56
+        },
+        {
+          "week": 12,
+          "forecast": 3211.34,
+          "delta": 5.58
+        }
+      ],
+      "random_forest": [
+        {
+          "week": 1,
+          "forecast": 3357.08,
+          "delta": 30.2
+        },
+        {
+          "week": 2,
+          "forecast": 3335.28,
+          "delta": -21.8
+        },
+        {
+          "week": 3,
+          "forecast": 3308.63,
+          "delta": -26.65
+        },
+        {
+          "week": 4,
+          "forecast": 3292.09,
+          "delta": -16.54
+        },
+        {
+          "week": 5,
+          "forecast": 3286.32,
+          "delta": -5.77
+        },
+        {
+          "week": 6,
+          "forecast": 3288.19,
+          "delta": 1.87
+        },
+        {
+          "week": 7,
+          "forecast": 3294.34,
+          "delta": 6.14
+        },
+        {
+          "week": 8,
+          "forecast": 3298.53,
+          "delta": 4.19
+        },
+        {
+          "week": 9,
+          "forecast": 3305.7,
+          "delta": 7.16
+        },
+        {
+          "week": 10,
+          "forecast": 3309.63,
+          "delta": 3.93
+        },
+        {
+          "week": 11,
+          "forecast": 3315.58,
+          "delta": 5.95
+        },
+        {
+          "week": 12,
+          "forecast": 3318.37,
+          "delta": 2.79
+        }
+      ],
+      "sarimax": [
+        {
+          "week": 1,
+          "forecast": 3341.29
+        },
+        {
+          "week": 2,
+          "forecast": 3362.49
+        },
+        {
+          "week": 3,
+          "forecast": 3395.94
+        },
+        {
+          "week": 4,
+          "forecast": 3412.23
+        },
+        {
+          "week": 5,
+          "forecast": 3420.45
+        },
+        {
+          "week": 6,
+          "forecast": 3407.41
+        },
+        {
+          "week": 7,
+          "forecast": 3417.78
+        },
+        {
+          "week": 8,
+          "forecast": 3425.34
+        },
+        {
+          "week": 9,
+          "forecast": 3449.05
+        },
+        {
+          "week": 10,
+          "forecast": 3414.64
+        },
+        {
+          "week": 11,
+          "forecast": 3429.58
+        },
+        {
+          "week": 12,
+          "forecast": 3436.24
+        }
+      ],
+      "lstm": [
+        {
+          "week": 1,
+          "forecast": 3296.14,
+          "delta": -30.73
+        },
+        {
+          "week": 2,
+          "forecast": 3263.01,
+          "delta": -33.13
+        },
+        {
+          "week": 3,
+          "forecast": 3228.77,
+          "delta": -34.25
+        },
+        {
+          "week": 4,
+          "forecast": 3194.63,
+          "delta": -34.14
+        },
+        {
+          "week": 5,
+          "forecast": 3160.6,
+          "delta": -34.03
+        },
+        {
+          "week": 6,
+          "forecast": 3127.94,
+          "delta": -32.66
+        },
+        {
+          "week": 7,
+          "forecast": 3095.75,
+          "delta": -32.2
+        },
+        {
+          "week": 8,
+          "forecast": 3064.94,
+          "delta": -30.81
+        },
+        {
+          "week": 9,
+          "forecast": 3036.33,
+          "delta": -28.61
+        },
+        {
+          "week": 10,
+          "forecast": 3009.84,
+          "delta": -26.49
+        },
+        {
+          "week": 11,
+          "forecast": 2984.57,
+          "delta": -25.27
+        },
+        {
+          "week": 12,
+          "forecast": 2960.19,
+          "delta": -24.38
+        }
+      ],
+      "ensemble": [
+        {
+          "week": 1,
+          "forecast": 3328.91
+        },
+        {
+          "week": 2,
+          "forecast": 3278.38
+        },
+        {
+          "week": 3,
+          "forecast": 3229.55
+        },
+        {
+          "week": 4,
+          "forecast": 3212.02
+        },
+        {
+          "week": 5,
+          "forecast": 3214.44
+        },
+        {
+          "week": 6,
+          "forecast": 3228.34
+        },
+        {
+          "week": 7,
+          "forecast": 3239.0
+        },
+        {
+          "week": 8,
+          "forecast": 3237.56
+        },
+        {
+          "week": 9,
+          "forecast": 3232.02
+        },
+        {
+          "week": 10,
+          "forecast": 3216.35
+        },
+        {
+          "week": 11,
+          "forecast": 3217.0
+        },
+        {
+          "week": 12,
+          "forecast": 3219.42
+        }
+      ]
+    }
+  },
+  "shap_global": {
+    "xgboost": [
+      {
+        "Feature": "SCFI_pct_chg_4w",
+        "Mean|SHAP|": 52.40949630737305
+      },
+      {
+        "Feature": "DSCFI_lag3",
+        "Mean|SHAP|": 14.31340503692627
+      },
+      {
+        "Feature": "SCFI_dist_hi52",
+        "Mean|SHAP|": 13.33608341217041
+      },
+      {
+        "Feature": "SCFI_rolling_std4",
+        "Mean|SHAP|": 12.858184814453125
+      },
+      {
+        "Feature": "DSCFI_lag2",
+        "Mean|SHAP|": 9.361286163330078
+      },
+      {
+        "Feature": "DSCFI_lag1",
+        "Mean|SHAP|": 8.599778175354004
+      },
+      {
+        "Feature": "SCFI_rolling_mean4",
+        "Mean|SHAP|": 2.9315595626831055
+      },
+      {
+        "Feature": "DSCFI_x_regime",
+        "Mean|SHAP|": 2.5249133110046387
+      },
+      {
+        "Feature": "DSCFI_lag4",
+        "Mean|SHAP|": 2.4606945514678955
+      },
+      {
+        "Feature": "week_of_year",
+        "Mean|SHAP|": 2.438810110092163
+      },
+      {
+        "Feature": "SCFI_dist_lo52",
+        "Mean|SHAP|": 2.4039013385772705
+      },
+      {
+        "Feature": "Brent_Oil_delta1",
+        "Mean|SHAP|": 2.3590142726898193
+      },
+      {
+        "Feature": "DSCFI_lag8",
+        "Mean|SHAP|": 2.0509846210479736
+      },
+      {
+        "Feature": "DSCFI_lag12",
+        "Mean|SHAP|": 1.9316377639770508
+      },
+      {
+        "Feature": "SCFI_rolling_std8",
+        "Mean|SHAP|": 1.687170147895813
+      },
+      {
+        "Feature": "Q3",
+        "Mean|SHAP|": 1.673156976699829
+      },
+      {
+        "Feature": "SCFI_z52",
+        "Mean|SHAP|": 1.5990777015686035
+      },
+      {
+        "Feature": "brent_x_pmi",
+        "Mean|SHAP|": 1.5944515466690063
+      },
+      {
+        "Feature": "CNY_USD_lag4",
+        "Mean|SHAP|": 1.4969549179077148
+      },
+      {
+        "Feature": "SCFI_EMA12",
+        "Mean|SHAP|": 1.3945517539978027
+      },
+      {
+        "Feature": "SCFI_rolling_mean13",
+        "Mean|SHAP|": 1.262040615081787
+      },
+      {
+        "Feature": "Brent_Oil_lag2",
+        "Mean|SHAP|": 1.22157621383667
+      },
+      {
+        "Feature": "Brent_z13",
+        "Mean|SHAP|": 1.187097191810608
+      },
+      {
+        "Feature": "SCFI_rolling_mean8",
+        "Mean|SHAP|": 1.1111704111099243
+      },
+      {
+        "Feature": "Brent_Oil_lag4",
+        "Mean|SHAP|": 1.0378999710083008
+      },
+      {
+        "Feature": "Brent_Oil_lag1",
+        "Mean|SHAP|": 0.911400318145752
+      },
+      {
+        "Feature": "Brent_Oil",
+        "Mean|SHAP|": 0.8714845180511475
+      },
+      {
+        "Feature": "SCFI_EMA4_vs_EMA12",
+        "Mean|SHAP|": 0.8589428663253784
+      },
+      {
+        "Feature": "month",
+        "Mean|SHAP|": 0.7897798418998718
+      },
+      {
+        "Feature": "CNY_USD",
+        "Mean|SHAP|": 0.7793943285942078
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag4",
+        "Mean|SHAP|": 0.7074411511421204
+      },
+      {
+        "Feature": "CNY_USD_lag1",
+        "Mean|SHAP|": 0.6468345522880554
+      },
+      {
+        "Feature": "Brent_Oil_pct4",
+        "Mean|SHAP|": 0.5731756687164307
+      },
+      {
+        "Feature": "Brent_Oil_delta4",
+        "Mean|SHAP|": 0.5539761185646057
+      },
+      {
+        "Feature": "Q2",
+        "Mean|SHAP|": 0.5189754366874695
+      },
+      {
+        "Feature": "Month_Oct",
+        "Mean|SHAP|": 0.4345877170562744
+      },
+      {
+        "Feature": "SCFI_EMA4",
+        "Mean|SHAP|": 0.41879570484161377
+      },
+      {
+        "Feature": "Brent_Oil_lag8",
+        "Mean|SHAP|": 0.40120506286621094
+      },
+      {
+        "Feature": "CNY_USD_lag2",
+        "Mean|SHAP|": 0.3777371942996979
+      },
+      {
+        "Feature": "Month_May",
+        "Mean|SHAP|": 0.3575957119464874
+      },
+      {
+        "Feature": "Month_Sep",
+        "Mean|SHAP|": 0.33972686529159546
+      },
+      {
+        "Feature": "World_PMI_delta1",
+        "Mean|SHAP|": 0.30416297912597656
+      },
+      {
+        "Feature": "brent_x_cny",
+        "Mean|SHAP|": 0.28552791476249695
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag1",
+        "Mean|SHAP|": 0.2649720013141632
+      },
+      {
+        "Feature": "Month_Nov",
+        "Mean|SHAP|": 0.24977745115756989
+      },
+      {
+        "Feature": "Month_Jun",
+        "Mean|SHAP|": 0.23792587220668793
+      },
+      {
+        "Feature": "World_PMI_lag8",
+        "Mean|SHAP|": 0.19022059440612793
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta4",
+        "Mean|SHAP|": 0.17448854446411133
+      },
+      {
+        "Feature": "year",
+        "Mean|SHAP|": 0.15312208235263824
+      },
+      {
+        "Feature": "Trade_Volume_Index",
+        "Mean|SHAP|": 0.14999015629291534
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag8",
+        "Mean|SHAP|": 0.11922183632850647
+      },
+      {
+        "Feature": "World_PMI_lag1",
+        "Mean|SHAP|": 0.09376222640275955
+      },
+      {
+        "Feature": "Trade_Volume_YoY",
+        "Mean|SHAP|": 0.09156619757413864
+      },
+      {
+        "Feature": "Trade_Volume_Index_pct4",
+        "Mean|SHAP|": 0.08890331536531448
+      },
+      {
+        "Feature": "World_PMI_pct4",
+        "Mean|SHAP|": 0.0714324340224266
+      },
+      {
+        "Feature": "Month_Feb",
+        "Mean|SHAP|": 0.07086961716413498
+      },
+      {
+        "Feature": "trade_x_pmi",
+        "Mean|SHAP|": 0.06725036352872849
+      },
+      {
+        "Feature": "World_PMI",
+        "Mean|SHAP|": 0.0627802237868309
+      },
+      {
+        "Feature": "World_PMI_delta4",
+        "Mean|SHAP|": 0.06245015561580658
+      },
+      {
+        "Feature": "Month_Apr",
+        "Mean|SHAP|": 0.06118398904800415
+      },
+      {
+        "Feature": "World_PMI_lag4",
+        "Mean|SHAP|": 0.048076093196868896
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta1",
+        "Mean|SHAP|": 0.026972075924277306
+      },
+      {
+        "Feature": "Month_Jul",
+        "Mean|SHAP|": 0.012109330855309963
+      },
+      {
+        "Feature": "Month_Aug",
+        "Mean|SHAP|": 0.004936092998832464
+      },
+      {
+        "Feature": "Month_Mar",
+        "Mean|SHAP|": 0.0038020838983356953
+      },
+      {
+        "Feature": "Q4",
+        "Mean|SHAP|": 0.0
+      },
+      {
+        "Feature": "Month_Dec",
+        "Mean|SHAP|": 0.0
+      },
+      {
+        "Feature": "SCFI_regime",
+        "Mean|SHAP|": 0.0
+      }
+    ],
+    "random_forest": [
+      {
+        "Feature": "SCFI_pct_chg_4w",
+        "Mean|SHAP|": 35.30044557333175
+      },
+      {
+        "Feature": "SCFI_rolling_std4",
+        "Mean|SHAP|": 11.134811439867608
+      },
+      {
+        "Feature": "SCFI_dist_hi52",
+        "Mean|SHAP|": 9.12542767497778
+      },
+      {
+        "Feature": "DSCFI_lag3",
+        "Mean|SHAP|": 6.600189426330062
+      },
+      {
+        "Feature": "DSCFI_lag1",
+        "Mean|SHAP|": 5.1953859804463915
+      },
+      {
+        "Feature": "DSCFI_lag2",
+        "Mean|SHAP|": 2.5459424523829046
+      },
+      {
+        "Feature": "DSCFI_x_regime",
+        "Mean|SHAP|": 1.298024291721732
+      },
+      {
+        "Feature": "SCFI_dist_lo52",
+        "Mean|SHAP|": 1.2643530149344762
+      },
+      {
+        "Feature": "DSCFI_lag4",
+        "Mean|SHAP|": 1.2085868450160566
+      },
+      {
+        "Feature": "SCFI_rolling_std8",
+        "Mean|SHAP|": 1.0865395747723514
+      },
+      {
+        "Feature": "SCFI_z52",
+        "Mean|SHAP|": 0.979315001047076
+      },
+      {
+        "Feature": "SCFI_rolling_mean4",
+        "Mean|SHAP|": 0.7356418720206321
+      },
+      {
+        "Feature": "Brent_Oil_delta1",
+        "Mean|SHAP|": 0.7316446416165486
+      },
+      {
+        "Feature": "DSCFI_lag8",
+        "Mean|SHAP|": 0.6653131841975676
+      },
+      {
+        "Feature": "SCFI_EMA4_vs_EMA12",
+        "Mean|SHAP|": 0.6502429977944056
+      },
+      {
+        "Feature": "week_of_year",
+        "Mean|SHAP|": 0.6419039487627676
+      },
+      {
+        "Feature": "SCFI_rolling_mean13",
+        "Mean|SHAP|": 0.5537967141580559
+      },
+      {
+        "Feature": "Brent_Oil_lag1",
+        "Mean|SHAP|": 0.5251224836568867
+      },
+      {
+        "Feature": "SCFI_EMA12",
+        "Mean|SHAP|": 0.4861436351026919
+      },
+      {
+        "Feature": "Month_May",
+        "Mean|SHAP|": 0.47799477281524866
+      },
+      {
+        "Feature": "Brent_z13",
+        "Mean|SHAP|": 0.4714600940003874
+      },
+      {
+        "Feature": "Month_Sep",
+        "Mean|SHAP|": 0.4015553985553583
+      },
+      {
+        "Feature": "DSCFI_lag12",
+        "Mean|SHAP|": 0.3955578640640344
+      },
+      {
+        "Feature": "Brent_Oil_lag8",
+        "Mean|SHAP|": 0.39217268579044595
+      },
+      {
+        "Feature": "SCFI_rolling_mean8",
+        "Mean|SHAP|": 0.336424386667091
+      },
+      {
+        "Feature": "Q3",
+        "Mean|SHAP|": 0.3333354771673797
+      },
+      {
+        "Feature": "month",
+        "Mean|SHAP|": 0.31041469490437873
+      },
+      {
+        "Feature": "brent_x_pmi",
+        "Mean|SHAP|": 0.3049298357955471
+      },
+      {
+        "Feature": "CNY_USD_lag4",
+        "Mean|SHAP|": 0.2978890302677274
+      },
+      {
+        "Feature": "brent_x_cny",
+        "Mean|SHAP|": 0.293176910508929
+      },
+      {
+        "Feature": "Brent_Oil_lag4",
+        "Mean|SHAP|": 0.29112466723292507
+      },
+      {
+        "Feature": "CNY_USD",
+        "Mean|SHAP|": 0.2642792134718532
+      },
+      {
+        "Feature": "Brent_Oil_delta4",
+        "Mean|SHAP|": 0.2605675315079728
+      },
+      {
+        "Feature": "Brent_Oil_pct4",
+        "Mean|SHAP|": 0.24321812329292175
+      },
+      {
+        "Feature": "CNY_USD_lag1",
+        "Mean|SHAP|": 0.24263566705409104
+      },
+      {
+        "Feature": "SCFI_EMA4",
+        "Mean|SHAP|": 0.2410764313152332
+      },
+      {
+        "Feature": "CNY_USD_lag2",
+        "Mean|SHAP|": 0.21975078679034513
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag4",
+        "Mean|SHAP|": 0.19226031542186056
+      },
+      {
+        "Feature": "Brent_Oil_lag2",
+        "Mean|SHAP|": 0.18885358386958265
+      },
+      {
+        "Feature": "Q2",
+        "Mean|SHAP|": 0.1850729689836654
+      },
+      {
+        "Feature": "year",
+        "Mean|SHAP|": 0.1590661677126401
+      },
+      {
+        "Feature": "Brent_Oil",
+        "Mean|SHAP|": 0.15485339566672485
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag8",
+        "Mean|SHAP|": 0.14602147114856254
+      },
+      {
+        "Feature": "Month_Nov",
+        "Mean|SHAP|": 0.12474140476930345
+      },
+      {
+        "Feature": "Q4",
+        "Mean|SHAP|": 0.09007475112053213
+      },
+      {
+        "Feature": "Month_Dec",
+        "Mean|SHAP|": 0.08468015148898914
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag1",
+        "Mean|SHAP|": 0.0833522627961734
+      },
+      {
+        "Feature": "SCFI_regime",
+        "Mean|SHAP|": 0.07220531649688908
+      },
+      {
+        "Feature": "Month_Oct",
+        "Mean|SHAP|": 0.06418318514670071
+      },
+      {
+        "Feature": "Trade_Volume_Index",
+        "Mean|SHAP|": 0.06398980417055722
+      },
+      {
+        "Feature": "Month_Aug",
+        "Mean|SHAP|": 0.05822914130219355
+      },
+      {
+        "Feature": "Month_Apr",
+        "Mean|SHAP|": 0.057560521990242926
+      },
+      {
+        "Feature": "Month_Feb",
+        "Mean|SHAP|": 0.05258682926935764
+      },
+      {
+        "Feature": "Trade_Volume_Index_pct4",
+        "Mean|SHAP|": 0.05170603435281789
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta4",
+        "Mean|SHAP|": 0.05089092913316578
+      },
+      {
+        "Feature": "Month_Jun",
+        "Mean|SHAP|": 0.045522502354081076
+      },
+      {
+        "Feature": "World_PMI_pct4",
+        "Mean|SHAP|": 0.042904545175266304
+      },
+      {
+        "Feature": "Trade_Volume_YoY",
+        "Mean|SHAP|": 0.04092888980675511
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta1",
+        "Mean|SHAP|": 0.04082417617733488
+      },
+      {
+        "Feature": "World_PMI_lag8",
+        "Mean|SHAP|": 0.03603837218085066
+      },
+      {
+        "Feature": "World_PMI_lag4",
+        "Mean|SHAP|": 0.03454075842479147
+      },
+      {
+        "Feature": "trade_x_pmi",
+        "Mean|SHAP|": 0.030130221768943602
+      },
+      {
+        "Feature": "World_PMI",
+        "Mean|SHAP|": 0.026226710168246396
+      },
+      {
+        "Feature": "World_PMI_delta4",
+        "Mean|SHAP|": 0.025894343582502474
+      },
+      {
+        "Feature": "Month_Jul",
+        "Mean|SHAP|": 0.02239789370265129
+      },
+      {
+        "Feature": "Month_Mar",
+        "Mean|SHAP|": 0.021981523370327778
+      },
+      {
+        "Feature": "World_PMI_lag1",
+        "Mean|SHAP|": 0.01905529224551971
+      },
+      {
+        "Feature": "World_PMI_delta1",
+        "Mean|SHAP|": 0.016923314297740306
+      }
+    ],
+    "sarimax": [
+      {
+        "Feature": "CNY_USD",
+        "Mean|SHAP|": 14.91424689813851
+      },
+      {
+        "Feature": "Brent_Oil",
+        "Mean|SHAP|": 9.76074242159908
+      },
+      {
+        "Feature": "Trade_Volume_Index",
+        "Mean|SHAP|": 5.958037969196284
+      },
+      {
+        "Feature": "Month_Apr",
+        "Mean|SHAP|": 5.537455338173892
+      },
+      {
+        "Feature": "World_PMI",
+        "Mean|SHAP|": 4.846426468888445
+      },
+      {
+        "Feature": "Month_May",
+        "Mean|SHAP|": 4.5921275521638725
+      },
+      {
+        "Feature": "Q4",
+        "Mean|SHAP|": 3.962945439059974
+      },
+      {
+        "Feature": "Q2",
+        "Mean|SHAP|": 2.3256204707827375
+      },
+      {
+        "Feature": "Month_Mar",
+        "Mean|SHAP|": 1.6617859869729994
+      },
+      {
+        "Feature": "Trade_Volume_YoY",
+        "Mean|SHAP|": 1.4189031884873655
+      },
+      {
+        "Feature": "Month_Jun",
+        "Mean|SHAP|": 0.7330786078092758
+      },
+      {
+        "Feature": "Month_Jul",
+        "Mean|SHAP|": 0.6832560954421447
+      },
+      {
+        "Feature": "Month_Nov",
+        "Mean|SHAP|": 0.5585900434261701
+      },
+      {
+        "Feature": "Month_Feb",
+        "Mean|SHAP|": 0.5050589901446982
+      },
+      {
+        "Feature": "Month_Dec",
+        "Mean|SHAP|": 0.44390965451918235
+      },
+      {
+        "Feature": "Month_Aug",
+        "Mean|SHAP|": 0.36099721194384793
+      },
+      {
+        "Feature": "Month_Oct",
+        "Mean|SHAP|": 0.2710559313212103
+      },
+      {
+        "Feature": "Q3",
+        "Mean|SHAP|": 0.14210157908864088
+      },
+      {
+        "Feature": "Month_Sep",
+        "Mean|SHAP|": 0.08413142653844718
+      }
+    ],
+    "lstm": [
+      {
+        "Feature": "SCFI_EMA12",
+        "Mean|SHAP|": 5.027615091264101
+      },
+      {
+        "Feature": "Brent_Oil_delta4",
+        "Mean|SHAP|": 4.483533178983169
+      },
+      {
+        "Feature": "SCFI_rolling_std8",
+        "Mean|SHAP|": 3.906145977567488
+      },
+      {
+        "Feature": "SCFI_EMA4",
+        "Mean|SHAP|": 3.582686015510616
+      },
+      {
+        "Feature": "Brent_Oil_delta1",
+        "Mean|SHAP|": 2.8746579522285702
+      },
+      {
+        "Feature": "SCFI_dist_lo52",
+        "Mean|SHAP|": 2.8703597573023907
+      },
+      {
+        "Feature": "Brent_Oil_lag4",
+        "Mean|SHAP|": 2.68892955239559
+      },
+      {
+        "Feature": "SCFI_rolling_mean8",
+        "Mean|SHAP|": 2.3415978315274195
+      },
+      {
+        "Feature": "Month_Apr",
+        "Mean|SHAP|": 1.980107121974001
+      },
+      {
+        "Feature": "brent_x_cny",
+        "Mean|SHAP|": 1.7615730906888551
+      },
+      {
+        "Feature": "SCFI_rolling_mean4",
+        "Mean|SHAP|": 1.7029787520883217
+      },
+      {
+        "Feature": "SCFI_EMA4_vs_EMA12",
+        "Mean|SHAP|": 1.3791043775132783
+      },
+      {
+        "Feature": "DSCFI_x_regime",
+        "Mean|SHAP|": 1.1066357510839842
+      },
+      {
+        "Feature": "DSCFI_lag12",
+        "Mean|SHAP|": 1.0468522777934706
+      },
+      {
+        "Feature": "SCFI_rolling_std4",
+        "Mean|SHAP|": 0.9796135289365907
+      },
+      {
+        "Feature": "SCFI_pct_chg_4w",
+        "Mean|SHAP|": 0.9461125375117374
+      },
+      {
+        "Feature": "Brent_Oil_pct4",
+        "Mean|SHAP|": 0.9197351209222134
+      },
+      {
+        "Feature": "DSCFI_lag8",
+        "Mean|SHAP|": 0.9057955705806083
+      },
+      {
+        "Feature": "Month_May",
+        "Mean|SHAP|": 0.8644940762716603
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag4",
+        "Mean|SHAP|": 0.5640171018246868
+      },
+      {
+        "Feature": "Trade_Volume_Index_pct4",
+        "Mean|SHAP|": 0.5342803738973141
+      },
+      {
+        "Feature": "Brent_Oil_lag1",
+        "Mean|SHAP|": 0.5230873822714451
+      },
+      {
+        "Feature": "Brent_Oil",
+        "Mean|SHAP|": 0.5159586448864962
+      },
+      {
+        "Feature": "Month_Mar",
+        "Mean|SHAP|": 0.49605914937920614
+      },
+      {
+        "Feature": "DSCFI_lag4",
+        "Mean|SHAP|": 0.492786987068652
+      },
+      {
+        "Feature": "SCFI_rolling_mean13",
+        "Mean|SHAP|": 0.41226251616707826
+      },
+      {
+        "Feature": "DSCFI_lag2",
+        "Mean|SHAP|": 0.4002529538588395
+      },
+      {
+        "Feature": "Month_Jun",
+        "Mean|SHAP|": 0.349828179773111
+      },
+      {
+        "Feature": "SCFI_dist_hi52",
+        "Mean|SHAP|": 0.3316938984941626
+      },
+      {
+        "Feature": "Month_Dec",
+        "Mean|SHAP|": 0.31499292989738736
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag1",
+        "Mean|SHAP|": 0.30959225802306456
+      },
+      {
+        "Feature": "Brent_Oil_lag8",
+        "Mean|SHAP|": 0.2922682418060836
+      },
+      {
+        "Feature": "Brent_Oil_lag2",
+        "Mean|SHAP|": 0.27816158214372205
+      },
+      {
+        "Feature": "SCFI_regime",
+        "Mean|SHAP|": 0.27654579779523647
+      },
+      {
+        "Feature": "SCFI_z52",
+        "Mean|SHAP|": 0.2710728565552764
+      },
+      {
+        "Feature": "month",
+        "Mean|SHAP|": 0.26485441704063784
+      },
+      {
+        "Feature": "Q2",
+        "Mean|SHAP|": 0.2515048933375561
+      },
+      {
+        "Feature": "World_PMI_pct4",
+        "Mean|SHAP|": 0.23854321252502234
+      },
+      {
+        "Feature": "Trade_Volume_YoY",
+        "Mean|SHAP|": 0.22078945929885246
+      },
+      {
+        "Feature": "World_PMI",
+        "Mean|SHAP|": 0.22073678478517342
+      },
+      {
+        "Feature": "World_PMI_lag8",
+        "Mean|SHAP|": 0.20105671863359786
+      },
+      {
+        "Feature": "Brent_z13",
+        "Mean|SHAP|": 0.1954894834542924
+      },
+      {
+        "Feature": "trade_x_pmi",
+        "Mean|SHAP|": 0.19521116734415725
+      },
+      {
+        "Feature": "week_of_year",
+        "Mean|SHAP|": 0.1844435676949871
+      },
+      {
+        "Feature": "DSCFI_lag1",
+        "Mean|SHAP|": 0.18203427541738795
+      },
+      {
+        "Feature": "Q3",
+        "Mean|SHAP|": 0.17494422310520213
+      },
+      {
+        "Feature": "World_PMI_lag4",
+        "Mean|SHAP|": 0.17446837903134577
+      },
+      {
+        "Feature": "CNY_USD_lag2",
+        "Mean|SHAP|": 0.17168156410879107
+      },
+      {
+        "Feature": "brent_x_pmi",
+        "Mean|SHAP|": 0.169682388076753
+      },
+      {
+        "Feature": "World_PMI_delta4",
+        "Mean|SHAP|": 0.1659658676811836
+      },
+      {
+        "Feature": "Trade_Volume_Index_lag8",
+        "Mean|SHAP|": 0.16017343138390222
+      },
+      {
+        "Feature": "World_PMI_delta1",
+        "Mean|SHAP|": 0.15843348666617463
+      },
+      {
+        "Feature": "Trade_Volume_Index",
+        "Mean|SHAP|": 0.1542386250439836
+      },
+      {
+        "Feature": "Q4",
+        "Mean|SHAP|": 0.1537997240964431
+      },
+      {
+        "Feature": "World_PMI_lag1",
+        "Mean|SHAP|": 0.15198929864379482
+      },
+      {
+        "Feature": "Month_Jul",
+        "Mean|SHAP|": 0.1516847027228007
+      },
+      {
+        "Feature": "CNY_USD_lag4",
+        "Mean|SHAP|": 0.1156674837759186
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta1",
+        "Mean|SHAP|": 0.10808792944723104
+      },
+      {
+        "Feature": "CNY_USD",
+        "Mean|SHAP|": 0.10008758149680122
+      },
+      {
+        "Feature": "year",
+        "Mean|SHAP|": 0.09980910370748108
+      },
+      {
+        "Feature": "Trade_Volume_Index_delta4",
+        "Mean|SHAP|": 0.06223203998433533
+      },
+      {
+        "Feature": "CNY_USD_lag1",
+        "Mean|SHAP|": 0.05902490483547997
+      },
+      {
+        "Feature": "Month_Feb",
+        "Mean|SHAP|": 0.0418546636301136
+      },
+      {
+        "Feature": "DSCFI_lag3",
+        "Mean|SHAP|": 0.024062842119168294
+      },
+      {
+        "Feature": "Month_Nov",
+        "Mean|SHAP|": 0.0
+      },
+      {
+        "Feature": "Month_Aug",
+        "Mean|SHAP|": 0.0
+      },
+      {
+        "Feature": "Month_Sep",
+        "Mean|SHAP|": 0.0
+      },
+      {
+        "Feature": "Month_Oct",
+        "Mean|SHAP|": 0.0
+      }
+    ]
+  },
+  "shap_last_prediction": {
+    "xgboost": [
+      {
+        "feature": "SCFI_pct_chg_4w",
+        "shap_value": 56.696789
+      },
+      {
+        "feature": "SCFI_dist_hi52",
+        "shap_value": 34.738255
+      },
+      {
+        "feature": "DSCFI_lag3",
+        "shap_value": -25.282257
+      },
+      {
+        "feature": "DSCFI_lag2",
+        "shap_value": -16.584997
+      },
+      {
+        "feature": "DSCFI_lag1",
+        "shap_value": -13.62008
+      },
+      {
+        "feature": "SCFI_rolling_std8",
+        "shap_value": -13.40336
+      },
+      {
+        "feature": "SCFI_rolling_std4",
+        "shap_value": -11.422346
+      },
+      {
+        "feature": "DSCFI_x_regime",
+        "shap_value": -5.345059
+      },
+      {
+        "feature": "DSCFI_lag8",
+        "shap_value": -5.225303
+      },
+      {
+        "feature": "Trade_Volume_Index_lag4",
+        "shap_value": 4.125859
+      },
+      {
+        "feature": "SCFI_rolling_mean4",
+        "shap_value": -3.26627
+      },
+      {
+        "feature": "DSCFI_lag4",
+        "shap_value": -3.052829
+      },
+      {
+        "feature": "SCFI_rolling_mean13",
+        "shap_value": 2.669961
+      },
+      {
+        "feature": "Brent_Oil_pct4",
+        "shap_value": -2.389538
+      },
+      {
+        "feature": "CNY_USD",
+        "shap_value": -2.20304
+      },
+      {
+        "feature": "SCFI_dist_lo52",
+        "shap_value": 1.881736
+      },
+      {
+        "feature": "Q3",
+        "shap_value": -1.468292
+      },
+      {
+        "feature": "Brent_Oil_lag4",
+        "shap_value": 1.358628
+      },
+      {
+        "feature": "Brent_Oil",
+        "shap_value": -1.346721
+      },
+      {
+        "feature": "Brent_Oil_lag1",
+        "shap_value": 1.13008
+      },
+      {
+        "feature": "Brent_Oil_delta1",
+        "shap_value": 1.091788
+      },
+      {
+        "feature": "SCFI_EMA4_vs_EMA12",
+        "shap_value": -0.878324
+      },
+      {
+        "feature": "CNY_USD_lag1",
+        "shap_value": -0.855628
+      },
+      {
+        "feature": "DSCFI_lag12",
+        "shap_value": 0.709635
+      },
+      {
+        "feature": "Brent_Oil_lag2",
+        "shap_value": 0.666908
+      },
+      {
+        "feature": "SCFI_rolling_mean8",
+        "shap_value": -0.521951
+      },
+      {
+        "feature": "Month_May",
+        "shap_value": -0.517307
+      },
+      {
+        "feature": "week_of_year",
+        "shap_value": -0.501737
+      },
+      {
+        "feature": "CNY_USD_lag4",
+        "shap_value": -0.4499
+      },
+      {
+        "feature": "Brent_Oil_delta4",
+        "shap_value": -0.377424
+      },
+      {
+        "feature": "CNY_USD_lag2",
+        "shap_value": 0.351022
+      },
+      {
+        "feature": "brent_x_pmi",
+        "shap_value": -0.350908
+      },
+      {
+        "feature": "SCFI_z52",
+        "shap_value": 0.349183
+      },
+      {
+        "feature": "Brent_Oil_lag8",
+        "shap_value": -0.334274
+      },
+      {
+        "feature": "SCFI_EMA12",
+        "shap_value": -0.317389
+      },
+      {
+        "feature": "Q2",
+        "shap_value": -0.316018
+      },
+      {
+        "feature": "brent_x_cny",
+        "shap_value": -0.278693
+      },
+      {
+        "feature": "World_PMI_lag1",
+        "shap_value": -0.241999
+      },
+      {
+        "feature": "SCFI_EMA4",
+        "shap_value": -0.237784
+      },
+      {
+        "feature": "month",
+        "shap_value": -0.231277
+      },
+      {
+        "feature": "Month_Nov",
+        "shap_value": 0.214611
+      },
+      {
+        "feature": "Trade_Volume_Index_lag8",
+        "shap_value": -0.202415
+      },
+      {
+        "feature": "year",
+        "shap_value": -0.192649
+      },
+      {
+        "feature": "Month_Jun",
+        "shap_value": 0.177296
+      },
+      {
+        "feature": "World_PMI_delta1",
+        "shap_value": 0.170845
+      },
+      {
+        "feature": "Brent_z13",
+        "shap_value": 0.166381
+      },
+      {
+        "feature": "Month_Sep",
+        "shap_value": 0.143618
+      },
+      {
+        "feature": "Month_Oct",
+        "shap_value": -0.136277
+      },
+      {
+        "feature": "Month_Jul",
+        "shap_value": 0.132638
+      },
+      {
+        "feature": "World_PMI_lag8",
+        "shap_value": 0.109062
+      },
+      {
+        "feature": "World_PMI_delta4",
+        "shap_value": -0.074602
+      },
+      {
+        "feature": "Month_Feb",
+        "shap_value": -0.055624
+      },
+      {
+        "feature": "Trade_Volume_YoY",
+        "shap_value": 0.047405
+      },
+      {
+        "feature": "World_PMI",
+        "shap_value": -0.041913
+      },
+      {
+        "feature": "Trade_Volume_Index_lag1",
+        "shap_value": -0.037804
+      },
+      {
+        "feature": "Month_Apr",
+        "shap_value": -0.035251
+      },
+      {
+        "feature": "Trade_Volume_Index_delta4",
+        "shap_value": 0.034525
+      },
+      {
+        "feature": "World_PMI_pct4",
+        "shap_value": -0.023385
+      },
+      {
+        "feature": "World_PMI_lag4",
+        "shap_value": -0.019704
+      },
+      {
+        "feature": "Trade_Volume_Index_pct4",
+        "shap_value": 0.013709
+      },
+      {
+        "feature": "Trade_Volume_Index_delta1",
+        "shap_value": -0.007872
+      },
+      {
+        "feature": "Trade_Volume_Index",
+        "shap_value": -0.002235
+      },
+      {
+        "feature": "Month_Mar",
+        "shap_value": 0.000952
+      },
+      {
+        "feature": "Month_Aug",
+        "shap_value": 0.000837
+      },
+      {
+        "feature": "trade_x_pmi",
+        "shap_value": -0.0002
+      },
+      {
+        "feature": "Q4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Dec",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_regime",
+        "shap_value": 0.0
+      }
+    ],
+    "random_forest": [
+      {
+        "feature": "SCFI_pct_chg_4w",
+        "shap_value": 33.631196
+      },
+      {
+        "feature": "SCFI_dist_hi52",
+        "shap_value": 23.510071
+      },
+      {
+        "feature": "SCFI_rolling_std4",
+        "shap_value": -12.128812
+      },
+      {
+        "feature": "DSCFI_lag3",
+        "shap_value": -7.824177
+      },
+      {
+        "feature": "SCFI_rolling_std8",
+        "shap_value": -4.629174
+      },
+      {
+        "feature": "SCFI_EMA4_vs_EMA12",
+        "shap_value": -3.977757
+      },
+      {
+        "feature": "DSCFI_lag8",
+        "shap_value": -3.442635
+      },
+      {
+        "feature": "DSCFI_lag2",
+        "shap_value": -2.240124
+      },
+      {
+        "feature": "SCFI_dist_lo52",
+        "shap_value": 1.928315
+      },
+      {
+        "feature": "DSCFI_lag1",
+        "shap_value": 1.895484
+      },
+      {
+        "feature": "DSCFI_x_regime",
+        "shap_value": 1.711025
+      },
+      {
+        "feature": "SCFI_z52",
+        "shap_value": 1.220183
+      },
+      {
+        "feature": "Brent_Oil_lag8",
+        "shap_value": 1.096647
+      },
+      {
+        "feature": "Trade_Volume_Index_lag4",
+        "shap_value": 0.853725
+      },
+      {
+        "feature": "CNY_USD",
+        "shap_value": -0.796596
+      },
+      {
+        "feature": "SCFI_rolling_mean4",
+        "shap_value": -0.6846
+      },
+      {
+        "feature": "CNY_USD_lag1",
+        "shap_value": -0.637278
+      },
+      {
+        "feature": "DSCFI_lag4",
+        "shap_value": -0.634567
+      },
+      {
+        "feature": "Trade_Volume_Index_lag8",
+        "shap_value": 0.596919
+      },
+      {
+        "feature": "brent_x_pmi",
+        "shap_value": -0.560091
+      },
+      {
+        "feature": "Brent_z13",
+        "shap_value": -0.529542
+      },
+      {
+        "feature": "SCFI_rolling_mean13",
+        "shap_value": 0.475624
+      },
+      {
+        "feature": "DSCFI_lag12",
+        "shap_value": -0.459291
+      },
+      {
+        "feature": "CNY_USD_lag2",
+        "shap_value": -0.428153
+      },
+      {
+        "feature": "SCFI_EMA12",
+        "shap_value": -0.425007
+      },
+      {
+        "feature": "CNY_USD_lag4",
+        "shap_value": -0.413789
+      },
+      {
+        "feature": "Brent_Oil_delta4",
+        "shap_value": -0.373529
+      },
+      {
+        "feature": "Month_May",
+        "shap_value": -0.325637
+      },
+      {
+        "feature": "Q2",
+        "shap_value": -0.310064
+      },
+      {
+        "feature": "Trade_Volume_Index",
+        "shap_value": 0.272401
+      },
+      {
+        "feature": "Q3",
+        "shap_value": -0.258683
+      },
+      {
+        "feature": "Brent_Oil_pct4",
+        "shap_value": -0.235951
+      },
+      {
+        "feature": "week_of_year",
+        "shap_value": -0.2293
+      },
+      {
+        "feature": "Brent_Oil_lag1",
+        "shap_value": 0.221775
+      },
+      {
+        "feature": "Brent_Oil_delta1",
+        "shap_value": -0.199081
+      },
+      {
+        "feature": "Month_Sep",
+        "shap_value": 0.188416
+      },
+      {
+        "feature": "Brent_Oil_lag2",
+        "shap_value": -0.170514
+      },
+      {
+        "feature": "Trade_Volume_Index_lag1",
+        "shap_value": 0.156623
+      },
+      {
+        "feature": "SCFI_EMA4",
+        "shap_value": -0.121252
+      },
+      {
+        "feature": "Trade_Volume_YoY",
+        "shap_value": -0.115433
+      },
+      {
+        "feature": "Month_Apr",
+        "shap_value": -0.101711
+      },
+      {
+        "feature": "World_PMI_lag8",
+        "shap_value": -0.100361
+      },
+      {
+        "feature": "SCFI_regime",
+        "shap_value": 0.089809
+      },
+      {
+        "feature": "Q4",
+        "shap_value": -0.089353
+      },
+      {
+        "feature": "Brent_Oil",
+        "shap_value": -0.083994
+      },
+      {
+        "feature": "Month_Nov",
+        "shap_value": 0.082085
+      },
+      {
+        "feature": "Month_Dec",
+        "shap_value": -0.081855
+      },
+      {
+        "feature": "Brent_Oil_lag4",
+        "shap_value": -0.076881
+      },
+      {
+        "feature": "brent_x_cny",
+        "shap_value": -0.06962
+      },
+      {
+        "feature": "year",
+        "shap_value": 0.065785
+      },
+      {
+        "feature": "month",
+        "shap_value": 0.063324
+      },
+      {
+        "feature": "trade_x_pmi",
+        "shap_value": -0.061031
+      },
+      {
+        "feature": "Month_Aug",
+        "shap_value": 0.042961
+      },
+      {
+        "feature": "Trade_Volume_Index_delta4",
+        "shap_value": 0.042826
+      },
+      {
+        "feature": "World_PMI_lag4",
+        "shap_value": -0.038835
+      },
+      {
+        "feature": "World_PMI",
+        "shap_value": -0.036765
+      },
+      {
+        "feature": "SCFI_rolling_mean8",
+        "shap_value": 0.032827
+      },
+      {
+        "feature": "Month_Jul",
+        "shap_value": -0.031933
+      },
+      {
+        "feature": "Trade_Volume_Index_delta1",
+        "shap_value": 0.029251
+      },
+      {
+        "feature": "Month_Oct",
+        "shap_value": -0.023533
+      },
+      {
+        "feature": "Trade_Volume_Index_pct4",
+        "shap_value": 0.021376
+      },
+      {
+        "feature": "Month_Jun",
+        "shap_value": 0.018527
+      },
+      {
+        "feature": "Month_Feb",
+        "shap_value": 0.014782
+      },
+      {
+        "feature": "World_PMI_lag1",
+        "shap_value": -0.014508
+      },
+      {
+        "feature": "Month_Mar",
+        "shap_value": -0.011382
+      },
+      {
+        "feature": "World_PMI_pct4",
+        "shap_value": -0.009463
+      },
+      {
+        "feature": "World_PMI_delta4",
+        "shap_value": -0.009305
+      },
+      {
+        "feature": "World_PMI_delta1",
+        "shap_value": 0.0019
+      }
+    ],
+    "sarimax": [
+      {
+        "feature": "CNY_USD",
+        "shap_value": 18.464113
+      },
+      {
+        "feature": "Trade_Volume_Index",
+        "shap_value": -6.219442
+      },
+      {
+        "feature": "World_PMI",
+        "shap_value": 5.093693
+      },
+      {
+        "feature": "Month_Jul",
+        "shap_value": 4.969135
+      },
+      {
+        "feature": "Brent_Oil",
+        "shap_value": -4.085534
+      },
+      {
+        "feature": "Q4",
+        "shap_value": -3.962945
+      },
+      {
+        "feature": "Month_Apr",
+        "shap_value": -1.786276
+      },
+      {
+        "feature": "Month_May",
+        "shap_value": 1.530709
+      },
+      {
+        "feature": "Q2",
+        "shap_value": -1.0571
+      },
+      {
+        "feature": "Trade_Volume_YoY",
+        "shap_value": -0.567892
+      },
+      {
+        "feature": "Month_Nov",
+        "shap_value": -0.55859
+      },
+      {
+        "feature": "Month_Mar",
+        "shap_value": -0.53606
+      },
+      {
+        "feature": "Month_Dec",
+        "shap_value": -0.44391
+      },
+      {
+        "feature": "Q3",
+        "shap_value": 0.401591
+      },
+      {
+        "feature": "Month_Aug",
+        "shap_value": 0.360997
+      },
+      {
+        "feature": "Month_Feb",
+        "shap_value": -0.331186
+      },
+      {
+        "feature": "Month_Oct",
+        "shap_value": -0.271056
+      },
+      {
+        "feature": "Month_Jun",
+        "shap_value": 0.236477
+      },
+      {
+        "feature": "Month_Sep",
+        "shap_value": 0.084131
+      }
+    ],
+    "lstm": [
+      {
+        "feature": "SCFI_EMA12",
+        "shap_value": -12.939445
+      },
+      {
+        "feature": "SCFI_dist_lo52",
+        "shap_value": 10.439248
+      },
+      {
+        "feature": "SCFI_rolling_std8",
+        "shap_value": -10.289691
+      },
+      {
+        "feature": "SCFI_EMA4_vs_EMA12",
+        "shap_value": -6.688685
+      },
+      {
+        "feature": "SCFI_rolling_mean8",
+        "shap_value": 6.116319
+      },
+      {
+        "feature": "Brent_Oil_delta4",
+        "shap_value": -4.071817
+      },
+      {
+        "feature": "SCFI_EMA4",
+        "shap_value": -3.674455
+      },
+      {
+        "feature": "Brent_Oil_delta1",
+        "shap_value": -2.424686
+      },
+      {
+        "feature": "Trade_Volume_Index_lag4",
+        "shap_value": 2.257052
+      },
+      {
+        "feature": "SCFI_rolling_mean13",
+        "shap_value": 1.906964
+      },
+      {
+        "feature": "SCFI_rolling_mean4",
+        "shap_value": -1.732858
+      },
+      {
+        "feature": "Q3",
+        "shap_value": -1.600339
+      },
+      {
+        "feature": "Brent_Oil_lag4",
+        "shap_value": -1.342742
+      },
+      {
+        "feature": "year",
+        "shap_value": -0.66943
+      },
+      {
+        "feature": "Trade_Volume_Index_lag8",
+        "shap_value": 0.576458
+      },
+      {
+        "feature": "CNY_USD_lag2",
+        "shap_value": 0.576102
+      },
+      {
+        "feature": "World_PMI_pct4",
+        "shap_value": 0.495408
+      },
+      {
+        "feature": "World_PMI_lag8",
+        "shap_value": -0.150115
+      },
+      {
+        "feature": "month",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "week_of_year",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_Oil",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "CNY_USD",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "World_PMI",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_Index",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_YoY",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Q2",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Q4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Feb",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Mar",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Apr",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_May",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Jun",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Jul",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Aug",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Sep",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Oct",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Nov",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Month_Dec",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag2",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag3",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag8",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_lag12",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_Oil_lag1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_Oil_lag2",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_Oil_lag8",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "CNY_USD_lag1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "CNY_USD_lag4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "World_PMI_lag1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "World_PMI_lag4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_Index_lag1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_pct_chg_4w",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_rolling_std4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_z52",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_dist_hi52",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "SCFI_regime",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_Oil_pct4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "World_PMI_delta1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "World_PMI_delta4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_Index_delta1",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_Index_delta4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Trade_Volume_Index_pct4",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "Brent_z13",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "brent_x_pmi",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "brent_x_cny",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "trade_x_pmi",
+        "shap_value": 0.0
+      },
+      {
+        "feature": "DSCFI_x_regime",
+        "shap_value": 0.0
+      }
+    ]
+  },
+  "selectable_features": [
+    "Brent_Oil",
+    "CNY_USD",
+    "World_PMI",
+    "Trade_Volume_Index",
+    "Trade_Volume_YoY"
+  ],
+  "fold_metrics": {
+    "xgboost": [
+      {
+        "Model": "XGBoost Fold 1",
+        "MAE": 20.44,
+        "RMSE": 27.77,
+        "MAPE(%)": 2.39,
+        "R\u00b2": 0.8781
+      },
+      {
+        "Model": "XGBoost Fold 2",
+        "MAE": 50.91,
+        "RMSE": 70.11,
+        "MAPE(%)": 1.95,
+        "R\u00b2": 0.997
+      },
+      {
+        "Model": "XGBoost Fold 3",
+        "MAE": 59.35,
+        "RMSE": 90.07,
+        "MAPE(%)": 2.75,
+        "R\u00b2": 0.9969
+      },
+      {
+        "Model": "XGBoost Fold 4",
+        "MAE": 51.05,
+        "RMSE": 75.62,
+        "MAPE(%)": 2.47,
+        "R\u00b2": 0.9919
+      },
+      {
+        "Model": "XGBoost Fold 5",
+        "MAE": 51.24,
+        "RMSE": 73.15,
+        "MAPE(%)": 3.04,
+        "R\u00b2": 0.9786
+      }
+    ],
+    "random_forest": [
+      {
+        "Model": "RF Fold 1",
+        "MAE": 21.22,
+        "RMSE": 29.19,
+        "MAPE(%)": 2.46,
+        "R\u00b2": 0.8653
+      },
+      {
+        "Model": "RF Fold 2",
+        "MAE": 51.58,
+        "RMSE": 70.5,
+        "MAPE(%)": 1.99,
+        "R\u00b2": 0.9969
+      },
+      {
+        "Model": "RF Fold 3",
+        "MAE": 64.02,
+        "RMSE": 106.87,
+        "MAPE(%)": 2.91,
+        "R\u00b2": 0.9956
+      },
+      {
+        "Model": "RF Fold 4",
+        "MAE": 57.62,
+        "RMSE": 85.65,
+        "MAPE(%)": 2.8,
+        "R\u00b2": 0.9896
+      },
+      {
+        "Model": "RF Fold 5",
+        "MAE": 60.02,
+        "RMSE": 82.45,
+        "MAPE(%)": 3.56,
+        "R\u00b2": 0.9728
+      }
+    ],
+    "sarimax": [
+      {
+        "Model": "SARIMAX Fold 1",
+        "MAE": 29.58,
+        "RMSE": 38.39,
+        "MAPE(%)": 3.46,
+        "R\u00b2": 0.7671
+      },
+      {
+        "Model": "SARIMAX Fold 2",
+        "MAE": 65.21,
+        "RMSE": 86.24,
+        "MAPE(%)": 2.56,
+        "R\u00b2": 0.9954
+      },
+      {
+        "Model": "SARIMAX Fold 3",
+        "MAE": 37.54,
+        "RMSE": 51.56,
+        "MAPE(%)": 1.89,
+        "R\u00b2": 0.999
+      },
+      {
+        "Model": "SARIMAX Fold 4",
+        "MAE": 71.33,
+        "RMSE": 99.92,
+        "MAPE(%)": 3.64,
+        "R\u00b2": 0.9859
+      },
+      {
+        "Model": "SARIMAX Fold 5",
+        "MAE": 81.43,
+        "RMSE": 111.19,
+        "MAPE(%)": 4.83,
+        "R\u00b2": 0.9505
+      }
+    ],
+    "lstm": [
+      {
+        "Model": "LSTM Fold 1",
+        "MAE": 24.84,
+        "RMSE": 35.52,
+        "MAPE(%)": 2.89,
+        "R\u00b2": 0.8006
+      },
+      {
+        "Model": "LSTM Fold 2",
+        "MAE": 69.87,
+        "RMSE": 90.77,
+        "MAPE(%)": 2.59,
+        "R\u00b2": 0.9949
+      },
+      {
+        "Model": "LSTM Fold 3",
+        "MAE": 103.0,
+        "RMSE": 133.84,
+        "MAPE(%)": 4.64,
+        "R\u00b2": 0.9931
+      },
+      {
+        "Model": "LSTM Fold 4",
+        "MAE": 89.21,
+        "RMSE": 128.64,
+        "MAPE(%)": 4.29,
+        "R\u00b2": 0.9766
+      },
+      {
+        "Model": "LSTM Fold 5",
+        "MAE": 88.0,
+        "RMSE": 121.53,
+        "MAPE(%)": 5.04,
+        "R\u00b2": 0.9408
+      }
+    ]
+  }
+}
