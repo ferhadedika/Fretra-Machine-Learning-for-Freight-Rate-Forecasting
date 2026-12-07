@@ -1,240 +1,236 @@
-# Fretra
+# Fretra — SCFI Forecasting Web App
 
-Fretra is a machine-learning freight-rate forecasting application for
-logistics companies, freight forwarders, and supply-chain planners. It uses
-the Shanghai Containerized Freight Index (SCFI) as its forecasting target
-to help users explore likely rate movements and plan costs.
+A production ensemble (XGBoost, Random Forest, SARIMAX, LSTM, blended
+Ensemble) that forecasts the Shanghai Containerized Freight Index (SCFI)
+12 weeks ahead, served behind a FastAPI backend with SHAP explanations,
+Supabase-backed persistence, and a React dashboard.
 
-The project has a React web application and a Python API. The API serves
-forecasts from five model implementations (XGBoost, Random Forest, SARIMAX,
-LSTM, and a blended ensemble), together with forecast history, model
-metrics, and SHAP explanations.
-
-> Forecasts are estimates, not quotes or guarantees of future freight
-> prices. Validate outputs against current carrier and market information
-> before making commercial decisions.
-
-## Contents
-
-- [Features](#features)
-- [Architecture](#architecture)
-- [Repository layout](#repository-layout)
-- [Requirements](#requirements)
-- [Run locally](#run-locally)
-- [Configuration](#configuration)
-- [API overview](#api-overview)
-- [Forecasting and data](#forecasting-and-data)
-- [Tests](#tests)
-- [Deployment notes](#deployment-notes)
-- [Security notes](#security-notes)
-
-## Features
-
-- Interactive React dashboard and public product pages.
-- Forecasting through five model implementations and a shared model
-  registry.
-- Rolling forecasts, forecast history, and forecast-accuracy summaries.
-- SHAP feature explanations for model forecasts.
-- Supabase-backed authentication, historical SCFI data, and forecast
-  persistence.
-- FastAPI endpoints for model information, metrics, forecasts, and
-  retraining.
-- A data-ingestion script for the SCFI and supporting economic indicators.
-
-## Architecture
-
-```text
-Browser
-  └── React + Vite frontend
-        ├── Supabase Auth
-        └── FastAPI backend
-              ├── Model registry and trained model artifacts
-              ├── Forecasting and SHAP services
-              ├── Rolling forecast scheduler
-              └── Supabase persistence
+```
+freightai-app/
+├── backend/     FastAPI: feature engineering, inference, SHAP, retraining
+└── frontend/    React SPA: landing site, auth, dashboard, SHAP panel
 ```
 
-The frontend is a Vite single-page application. The backend is a FastAPI
-service that loads model artifacts at startup and exposes authenticated
-API routes. Supabase is used for authentication and the live data and
-forecast tables. Firebase/Firestore support remains for legacy forecast
-history and is optional.
+**Current state:** all 5 models are real and trained — not mocks. Every
+model's `predict()`/`explain()` runs against actual saved artifacts in
+`model_artifacts/` (XGBoost R² 0.996, blended ensemble weights XGBoost
+70% / RF 10% / SARIMAX 10% / LSTM 10%, MAE 49.15). A `MockForecastModel`
+random-walk fallback still exists and kicks in automatically, per-model,
+if any single artifact fails to load — so the app degrades gracefully
+instead of crashing, and `GET /api/health` reports exactly which models
+are running real vs. mock at any moment. Both `backend/` and `frontend/`
+are deployed and live (Render + Vercel respectively, auto-deploying on
+every push to `main`).
 
-## Repository layout
+---
 
-```text
-.
-├── backend/
-│   ├── app/                 FastAPI application, models, routers, services
-│   ├── docs/sql/             Supabase schema and policy scripts
-│   ├── model_artifacts/      Trained model files and metadata
-│   ├── tests/                Backend tests
-│   ├── requirements.txt
-│   └── scraper_pipeline.py   SCFI and indicator data ingestion
-├── frontend/
-│   ├── src/                  React pages, components, hooks, and services
-│   ├── public/
-│   └── package.json
-├── scfi_model_v3.py          Model training / evaluation script
-└── README.md
-```
+## Quickstart (local)
 
-## Requirements
+### 1. Backend
 
-- Python 3.10 or later (TensorFlow and other native dependencies may have
-  narrower platform/version support).
-- Node.js and npm.
-- A Supabase project for sign-in and the configured data-backed features.
-- Git LFS or another suitable artifact-distribution method may be needed
-  if you replace or add large trained model files.
-
-## Run locally
-
-Open two terminals from the project root.
-
-### 1. Start the backend
-
-```powershell
+```bash
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env              # fill in Supabase credentials - see below
 uvicorn app.main:app --reload --port 8000
 ```
 
-The interactive API documentation is available at
-<http://localhost:8000/docs>. Protected API endpoints require a valid
-Supabase bearer token; configure the frontend and sign in to exercise
-them. The health endpoint is available at
-<http://localhost:8000/api/health>.
+Open http://localhost:8000/docs — FastAPI's interactive API explorer.
+**Every endpoint requires a valid Supabase session bearer token** (see
+"Authentication" below) - there's no anonymous access anymore, so
+`/docs`'s "Try it out" needs a real token pasted into the Authorize
+dialog to get anything but a 401.
 
-### 2. Start the frontend
+### 2. Frontend
 
-```powershell
+In a second terminal:
+
+```bash
 cd frontend
-npm ci
-Copy-Item .env.example .env
+npm install
+cp .env.example .env              # needs VITE_API_BASE_URL + VITE_SUPABASE_* - see below
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally
-<http://localhost:5173>). The frontend needs valid Supabase settings to
-initialize authentication.
+Open http://localhost:5173 — sign in (email/password or Google, via
+Supabase Auth) to reach the dashboard at `/app`. The marketing pages
+(`/`, `/models`, `/pipeline`, `/features`, `/about`) are public.
 
-For macOS/Linux, activate the Python environment with
-`source .venv/bin/activate` and copy example environment files with
-`cp .env.example .env`.
+### Required environment variables
 
-## Configuration
+Both `.env.example` files (`backend/` and `frontend/`) are fully
+commented and safe to copy as-is for local dev. In short, you need a
+Supabase project for:
+- **Auth** — email/password + Google sign-in gate the dashboard and
+  every API endpoint (`app/dependencies/auth.py`).
+- **`scfi_weekly` table** — the real historical SCFI series the whole
+  pipeline is anchored on (`backend/supabase_upload.py` / `scraper_pipeline.py`
+  populate it; without it, the API falls back to a synthetic series).
+- **Rolling-forecast tables** (`forecast_history`, `forecast_shap`,
+  `forecast_accuracy`, `pipeline_locks`) — written by the rolling
+  forecast pipeline (see below). DDL lives in `backend/docs/sql/`.
 
-Use the example files as templates; do not commit real credentials:
+Firebase/Firestore is optional and legacy — forecast history from the
+older on-demand `/api/forecast` endpoint falls back to in-memory storage
+if unconfigured; the live rolling-forecast pipeline uses Supabase only.
 
-- `backend/.env.example` — backend CORS, model, Supabase, Firebase, and
-  forecast settings.
-- `frontend/.env.example` — API base URL and Supabase client settings.
+---
 
-At minimum, configure these frontend variables for sign-in:
+## How predictions actually get made
 
-```dotenv
-VITE_API_BASE_URL=http://localhost:8000
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+Every model implements one interface (`BaseForecastModel` in
+`backend/app/models/base.py`):
+
+```python
+class BaseForecastModel(ABC):
+    def load(self, artifacts_dir): ...                 # read the trained file once at startup
+    def predict(self, horizon_weeks, anchor): ...       # return forecasted SCFI values
+    def explain(self, horizon_weeks, anchor): ...       # return SHAP global + local importances
 ```
 
-Backend features that read or write Supabase data require the corresponding
-backend URL and key in `backend/.env`. See the backend example file and
-SQL setup scripts under `backend/docs/sql/` for the expected database
-configuration. Add the frontend origin to `ALLOWED_ORIGINS` when the
-frontend is served from a different host.
+`app/services/model_registry.py` loads all 5 real classes
+(`XGBoostModel`, `RandomForestModel`, `SarimaxModel`, `LstmModel`,
+`EnsembleModel`) once at startup from `model_artifacts/`, falling back to
+`MockForecastModel` per-model on a load failure (see "Current state"
+above). Nothing downstream — routers, schemas, the frontend — ever talks
+to a specific model class, only the shared interface.
 
-Firebase credentials are only needed if you use the optional legacy
-Firestore history path. Never put service-role keys, Firebase service
-account files, or other secrets in frontend variables or source control.
+**Two forecasting paths exist side by side:**
 
-## API overview
+1. **Rolling pipeline** (the live one) — `app/forecasting/orchestrator.py`
+   runs on a scheduler (`app/scheduler/poller.py`, every 30 min by
+   default) whenever new SCFI data lands in Supabase, generates a fresh
+   12-week forecast for all 5 models, and writes an immutable log to
+   `forecast_history`/`forecast_shap`. Predictions are tagged `is_real`
+   so a mock-fallback run can never quietly corrupt accuracy stats.
+   `app/forecasting/accuracy.py` backfills actuals and recomputes
+   MAE/RMSE/MAPE/bias once real data catches up to a past prediction.
+2. **On-demand legacy path** (`POST /api/forecast`) — the original
+   single-shot endpoint, Firestore-backed, still functional, superseded
+   by the rolling pipeline for the dashboard's actual data but kept for
+   direct API use.
 
-All API routes are under `/api`. The main route groups include:
+**Retraining** (`POST /api/models/retrain`) runs `scfi_model_v3.py` as a
+subprocess against live Supabase data, compares its CV metrics against
+what's currently deployed, and only swaps in the new artifacts if
+they're equal-or-better — backing up the old ones first and rolling back
+automatically if the swap or reload fails. See
+`backend/docs/PROJECT_DOCUMENTATION.md` for the full design writeup.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/health` | Service and model readiness |
-| `GET` | `/api/models` | Available models and model metrics |
-| `GET` | `/api/metrics` | Training and baseline metrics |
-| `GET` | `/api/forecast/historical` | Historical SCFI values |
-| `POST` | `/api/forecast` | On-demand forecast |
-| `GET` | `/api/rolling-forecast/latest` | Most recent rolling forecast |
-| `GET` | `/api/rolling-forecast/history` | Rolling forecast history |
-| `GET` | `/api/rolling-forecast/accuracy` | Forecast accuracy summaries |
-| `POST` | `/api/rolling-forecast/run` | Trigger a rolling forecast |
-| `GET` | `/api/shap/{model_id}` | Feature-attribution information |
-| `POST` | `/api/models/retrain` | Start a model retraining job |
-| `GET` | `/api/models/retrain/status` | Retraining job status |
+---
 
-Use `/docs` for the live request and response schemas. The API routers
-require a Supabase-issued bearer token; `/api/health` is the unauthenticated
-readiness endpoint.
+## Deployment
 
-## Forecasting and data
+Already live - this section is for standing up your own copy.
 
-The model implementations and forecasting orchestration are in
-`backend/app/`. Saved model files are in `backend/model_artifacts/`; the
-backend loads them when it starts. A mock predictor is also present in the
-codebase as a fallback if a real model artifact cannot be loaded. Check
-`/api/health` to see the readiness and real/mock status reported by the
-running service.
+### Backend (Render)
 
-The rolling pipeline reads historical observations, creates forecasting
-features, generates predictions and explanations, and stores results in
-the configured database. The scheduler checks periodically for new data.
-The standalone `backend/scraper_pipeline.py` is the data-ingestion
-component; it is not automatically run by starting the API.
+Free web service tier, Python natively supported.
 
-`scfi_model_v3.py` contains the root-level model training/evaluation
-workflow. Review its configuration and data requirements before running
-it. Do not assume the checked-in sample data or model artifacts are
-current market data.
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Set all the env vars from `backend/.env.example` in Render's dashboard
+  (`FIREBASE_CREDENTIALS_JSON` is supported as an alternative to
+  `FIREBASE_CREDENTIALS_PATH` for platforms that can't mount a file).
+- Sleeps after inactivity on the free tier (cold start on the next
+  request) - fine for a demo, not for 24/7 traffic.
 
-## Tests
+### Frontend (Vercel)
 
-Run backend tests from `backend/`:
-
-```powershell
-python -m pytest
-```
-
-Run frontend tests and a production build from `frontend/`:
-
-```powershell
-npm test
+```bash
+cd frontend
 npm run build
 ```
 
-Some integration and authenticated features require working external
-service credentials and database setup; the example environment files
-are not real credentials.
+`vercel.json` already rewrites all routes to `index.html` for React
+Router. Set `VITE_API_BASE_URL` (your Render backend URL) and
+`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` as Vercel project env vars,
+then connect the repo for auto-deploy on push.
 
-## Deployment notes
+Finally, add the deployed frontend's URL to the backend's
+`ALLOWED_ORIGINS` env var so CORS allows it.
 
-- Run the backend as an ASGI application, for example:
-  `uvicorn app.main:app --host 0.0.0.0 --port 8000`.
-- Build and host the frontend static assets with `npm run build`.
-- Configure production environment variables in the hosting provider,
-  not in committed files.
-- Set backend CORS origins to the deployed frontend origin.
-- Apply and review the SQL setup and row-level security policies before
-  connecting a production database.
-- The backend includes an in-process scheduler; consider deployment
-  topology and duplicate scheduler instances when scaling to multiple
-  backend workers or replicas.
+*(`firebase.json`/`.firebaserc` still exist from an earlier Firebase
+Hosting setup and are unused in the current Render+Vercel deployment.)*
 
-## Security notes
+---
 
-- Never commit `.env` files, API keys, service-role keys, or Firebase
-  service-account credentials.
-- Keep server-only keys on the backend. A Supabase anon key is intended
-  for browser use only when database access is correctly restricted by
-  Row Level Security.
-- Review database policies in `backend/docs/sql/` before deployment.
-- The application is an engineering and planning aid, not a financial
-  guarantee or a substitute for verified carrier quotes.
+## API reference
+
+Full interactive docs at `http://localhost:8000/docs`. All routes below
+require `Authorization: Bearer <supabase-jwt>`.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/api/health` | Liveness + real/mock status per model + storage mode |
+| GET | `/api/models` | List all 5 models + their CV accuracy metrics |
+| GET | `/api/metrics` | Full training-time metrics + baseline comparisons |
+| GET | `/api/rolling-forecast/latest` | Latest rolling-pipeline run, all models, filterable by horizon |
+| GET | `/api/rolling-forecast/history` | Past rolling-pipeline runs |
+| GET | `/api/rolling-forecast/accuracy` | Live MAE/RMSE/MAPE/bias snapshots |
+| POST | `/api/rolling-forecast/run` | Force a rolling-pipeline run now |
+| POST | `/api/models/retrain` | Kick off a background retrain (see above) |
+| GET | `/api/models/retrain/status` | Status of the last/current retrain |
+| GET | `/api/forecast/historical` | Historical SCFI series for the chart |
+| POST | `/api/forecast` | Legacy on-demand forecast (body: `model_id`, `horizon_weeks`) |
+| GET | `/api/forecast/history` | Past legacy forecast runs (Firestore) |
+| GET | `/api/shap/{model_id}` | Legacy global + local SHAP feature importances |
+
+---
+
+## Folder reference
+
+```
+backend/
+  app/
+    main.py                  FastAPI app, CORS, startup model loading, scheduler
+    config.py                 env-driven settings
+    dependencies/auth.py       Supabase JWT verification (every route needs it)
+    models/
+      base.py                   the interface every model implements
+      xgboost_model.py, random_forest_model.py,
+      sarimax_model.py, lstm_model.py, ensemble_model.py   the 5 real models
+      mock_predictor.py          per-model fallback if a real artifact fails to load
+      anchor.py, feature_cascade.py, metrics_loader.py      shared prediction plumbing
+    forecasting/
+      orchestrator.py            the rolling-forecast pipeline
+      accuracy.py                 actuals backfill + accuracy snapshots
+      feature_engineering.py       raw data -> the 68 ml_features / 19 exog_features
+      retrain.py                   background retrain + compare + safe swap
+    scheduler/poller.py         runs the rolling pipeline on a timer
+    services/
+      model_registry.py          loads all 5 models once at startup
+      supabase_service.py         all Supabase reads/writes
+      forecast_service.py         legacy on-demand forecast + SHAP logic
+      firestore_service.py        legacy Firestore wrapper w/ in-memory fallback
+    routers/
+      models_router.py, forecast_router.py, shap_router.py,
+      metrics_router.py, rolling_forecast_router.py, retrain_router.py
+    schemas/
+      forecast.py, rolling_forecast.py   all request/response Pydantic models
+  docs/
+    PROJECT_DOCUMENTATION.md    full architecture + design-decision writeup
+    sql/                         every Supabase table/RLS-policy DDL
+  model_artifacts/             trained .pkl/.keras files + config JSON
+  requirements.txt
+
+frontend/
+  src/
+    App.jsx                     routing, auth-gated /app dashboard shell
+    LandingPage.jsx, AboutPage.jsx, FeaturesPage.jsx,
+    ModelsPage.jsx, PipelinePage.jsx, LoginPage.jsx   public marketing + auth pages
+    supabaseClient.js            the one shared Supabase client
+    hooks/
+      useForecast.js               all async state for the dashboard
+      useScfi.js, useBaselines.js   live Supabase reads (current SCFI, baseline forecasts)
+    services/api.js               every backend call, in one place
+    components/
+      Header.jsx, SiteHeader.jsx, ForecastControls.jsx, KpiRow.jsx,
+      ForecastChart.jsx, ModelComparison.jsx, BaselinesComparison.jsx,
+      FoldMetrics.jsx, ProjectionsLedger.jsx, ShapPanel.jsx,
+      FeatureDictionary.jsx, ui/fx.jsx    shared design tokens + FX primitives
+    utils/featureMeta.js, modelMeta.js   shared feature/model metadata
+    styles/                       dark theme CSS
+  vercel.json                   SPA rewrite config for the live Vercel deploy
+```
